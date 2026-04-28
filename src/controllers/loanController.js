@@ -6,7 +6,7 @@ export const LoanController = {
     try {
       const loan = await LoanModel.createLoan(book_id, member_id, due_date);
       res.status(201).json({
-        message: 'Peminjaman berhasil dicatat!',
+        message: "Peminjaman berhasil dicatat!",
         data: loan
       });
     } catch (err) {
@@ -23,4 +23,16 @@ export const LoanController = {
     }
   },
 
+  // ✅ TAMBAHAN BARU
+  async getTopBorrowers(req, res) {
+    try {
+      const data = await LoanModel.getTopBorrowers();
+      res.json({
+        message: "Top 3 Peminjam",
+        data: data
+      });
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  }
 };

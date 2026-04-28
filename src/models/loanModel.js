@@ -10,7 +10,8 @@ export const LoanModel = {
         'SELECT available_copies FROM books WHERE id = $1',
         [book_id]
       );
-      if (!bookCheck.rows[0] || bookCheck.rows[0].available_copies <= 0) {
+
+      if (bookCheck.rows[0].available_copies <= 0) {
         throw new Error('Buku sedang tidak tersedia (stok habis).');
       }
 
@@ -20,7 +21,7 @@ export const LoanModel = {
       );
 
       const loanQuery = `
-        INSERT INTO loans (book_id, member_id, due_date)
+        INSERT INTO loans (book_id, member_id, due_date) 
         VALUES ($1, $2, $3) RETURNING *
       `;
       const result = await client.query(loanQuery, [book_id, member_id, due_date]);
@@ -37,7 +38,7 @@ export const LoanModel = {
 
   async getAllLoans() {
     const query = `
-      SELECT l.*, b.title as book_title, m.full_name as member_name
+      SELECT l.*, b.title as book_title, m.full_name as member_name 
       FROM loans l
       JOIN books b ON l.book_id = b.id
       JOIN members m ON l.member_id = m.id
@@ -45,4 +46,38 @@ export const LoanModel = {
     const result = await pool.query(query);
     return result.rows;
   },
+
+  //
+  async getTopBorrowers() {
+    const query = `
+      SELECT 
+        m.id,
+        m.full_name,
+        m.email,
+        m.member_type,
+        m.joined_at,
+
+        COUNT(l.id)::INT AS total_loans,
+        MAX(l.loan_date) AS last_loan_date,
+
+        (
+          SELECT b.title
+          FROM loans l2
+          JOIN books b ON l2.book_id = b.id
+          WHERE l2.member_id = m.id
+          GROUP BY b.title
+          ORDER BY COUNT(*) DESC
+          LIMIT 1
+        ) AS favorite_book
+
+      FROM members m
+      JOIN loans l ON l.member_id = m.id
+      GROUP BY m.id
+      ORDER BY total_loans DESC
+      LIMIT 3;
+    `;
+
+    const result = await pool.query(query);
+    return result.rows;
+  }
 };
