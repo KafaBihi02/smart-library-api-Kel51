@@ -23,20 +23,4 @@ export const LoanController = {
     }
   },
 
-  // ✅ TUGAS 2 — PUT /api/loans/return
-  async returnLoan(req, res) {
-    const { loan_id } = req.body;
-    if (!loan_id) {
-      return res.status(400).json({ error: 'loan_id wajib diisi.' });
-    }
-    try {
-      const updatedLoan = await LoanModel.returnLoan(loan_id);
-      res.json({
-        message: 'Buku berhasil dikembalikan!',
-        data: updatedLoan
-      });
-    } catch (err) {
-      res.status(400).json({ error: err.message });
-    }
-  }
 };

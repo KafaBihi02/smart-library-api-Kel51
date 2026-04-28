@@ -6,7 +6,5 @@ const router = express.Router();
 router.get('/', LoanController.getLoans);
 router.post('/', LoanController.createLoan);
 
-// ✅ TUGAS 2 — PUT /api/loans/return
-router.put('/return', LoanController.returnLoan);
 
 export default router;
